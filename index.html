@@ -5,6 +5,8 @@
 <title>Расписание</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--ac:#4f8cff;--tx:#eef3ff;--mut:#9fb0d0;--ok:#4be0a8}
 *{box-sizing:border-box}
@@ -41,7 +43,7 @@ let SCH=null,BELLS={},notified={};
 try{SCH=JSON.parse(localStorage.getItem("sch")||"null");BELLS=JSON.parse(localStorage.getItem("bells")||"{}")}catch(e){}
 async function load(){
   try{
-    const [a,b]=await Promise.all([fetch("schedule.json?"+Date.now()),fetch("bells.json?"+Date.now())]);
+    const [a,b]=await Promise.all([fetch("schedule.json",{cache:"no-store"}),fetch("bells.json",{cache:"no-store"})]);
     SCH=await a.json();BELLS=await b.json();
     try{localStorage.setItem("sch",JSON.stringify(SCH));localStorage.setItem("bells",JSON.stringify(BELLS))}catch(e){}
   }catch(e){}
@@ -92,6 +94,7 @@ function tick(){
   }else $("alert").hidden=true;
 }
 document.addEventListener("click",()=>{try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}},{once:true});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 load().then(()=>{tick();setInterval(tick,1000);setInterval(load,3600000)});
 </script>
 </body>
